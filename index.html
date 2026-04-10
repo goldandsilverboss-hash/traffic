@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пробки Бутово: умные светофоры для ЮЗАО</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#f0efe9;color:#1a1a18;line-height:1.6}
+
+/* === DARK MODE === */
+@media(prefers-color-scheme:dark){
+  body{background:#0e0e0d;color:#e8e6de}
+  .site{background:#141412}
+  .nav-strip{background:#141412;border-color:rgba(255,255,255,0.08);box-shadow:0 1px 8px rgba(0,0,0,0.4)}
+  .nav-item{color:#6a6865}
+  .nav-item:hover{color:#e8e6de}
+  .nav-item.active{color:#7eb3ff;border-bottom-color:#7eb3ff}
+  .section{border-color:rgba(255,255,255,0.07)}
+  .sec-title{color:#e8e6de}
+  .card{background:#1c1c1a;border-color:rgba(255,255,255,0.09)}
+  .card-hi{border-color:#0c447c}
+  .card h3,.tlt,.rname,.otitle,.htitle,.ktgt,.cnum{color:#e8e6de}
+  .clabel,.sec-label{color:#6a6865}
+  .hcard{background:#232320}
+  .htext,.tlb,.cdesc,.card p,.pchip,.rmit,.otext,.clbl,.st{color:#a8a6a0}
+  .pchip{background:#232320;border-color:rgba(255,255,255,0.1)}
+  .pchip strong,.cval,.tlt{color:#e8e6de}
+  .tld{background:#141412;border-color:rgba(255,255,255,0.2)}
+  .tl::before{background:rgba(255,255,255,0.12)}
+  .sc{background:#1c1c1a}
+  .sn{color:#6a6865}
+  .big-stat{background:#042c53;border-color:#0c447c}
+  .big-stat .n,.big-stat .l{color:#85b7eb}
+  .pb1{background:#501313;color:#f09595}
+  .pb2{background:#412402;color:#fac775}
+  .pb3{background:#2c2c2a;color:#a8a6a0}
+  .vb{background:#501313}.vb .vlbl,.vb .vstat,.vb .vdesc{color:#f09595}
+  .va{background:#173404}.va .vlbl,.va .vstat,.va .vdesc{color:#c0dd97}
+  .rrow{border-color:rgba(255,255,255,0.06)}
+  .r-h{background:#501313;color:#f09595}
+  .r-m{background:#412402;color:#fac775}
+  .r-l{background:#173404;color:#c0dd97}
+  .crow{border-color:rgba(255,255,255,0.06)}
+  .kcard{background:#232320}.km{color:#a8a6a0}
+  .ph1{background:#042c53;color:#85b7eb}
+  .ph2{background:#412402;color:#fac775}
+  .ph3{background:#173404;color:#c0dd97}
+  .oicon{background:#042c53;color:#7eb3ff}
+  .final-box{background:#042c53}.final-box p{color:#85b7eb}
+  .bg2{background:#232320}
+  .img-placeholder{background:#232320;color:#6a6865}
+}
+
+/* === LAYOUT === */
+.site{max-width:900px;margin:0 auto;background:#fff}
+
+/* === NAV === */
+.nav-strip{display:flex;overflow-x:auto;border-bottom:1px solid rgba(0,0,0,0.08);background:#fff;position:sticky;top:0;z-index:100;scrollbar-width:none;box-shadow:0 1px 8px rgba(0,0,0,0.06)}
+.nav-strip::-webkit-scrollbar{display:none}
+.nav-item{flex-shrink:0;padding:12px 14px;font-size:11px;color:#9a9994;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s;font-weight:600;letter-spacing:.03em}
+.nav-item:hover{color:#1a1a18}
+.nav-item.active{color:#185fa5;border-bottom-color:#185fa5}
+
+/* === HERO === */
+.hero{position:relative;overflow:hidden;min-height:460px;display:flex;align-items:flex-end}
+.hero-bg{position:absolute;inset:0;background:#1a2740}
+.hero-img{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.45) saturate(0.8)}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,0.97) 0%,rgba(8,8,8,0.4) 55%,transparent 100%)}
+.hero-content{position:relative;z-index:2;padding:44px 40px 48px;width:100%}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:11px;font-weight:700;padding:5px 13px;border-radius:100px;margin-bottom:18px;letter-spacing:.06em}
+.hero-dot{width:7px;height:7px;border-radius:50%;background:#4ade80}
+.hero h1{font-size:36px;font-weight:800;line-height:1.12;color:#fff;max-width:620px;margin-bottom:14px}
+.hero h1 span{color:#fbbf24}
+.hero-desc{font-size:15px;color:rgba(255,255,255,0.65);max-width:520px;line-height:1.65}
+.hero-meta{display:flex;margin-top:28px;flex-wrap:wrap;border:1px solid rgba(255,255,255,0.14);border-radius:14px;overflow:hidden;width:fit-content;max-width:100%}
+.meta-chip{padding:11px 22px;font-size:12px;color:rgba(255,255,255,0.55);border-right:1px solid rgba(255,255,255,0.12)}
+.meta-chip:last-child{border-right:none}
+.meta-chip strong{color:#fff;display:block;font-size:15px;font-weight:700;margin-bottom:1px}
+
+/* === SECTIONS === */
+.section{padding:44px 40px;border-bottom:1px solid rgba(0,0,0,0.07)}
+.section-dark{background:linear-gradient(135deg,#0c1c3d 0%,#163366 100%);padding:44px 40px;border-bottom:1px solid rgba(0,0,0,0.07)}
+.sec-label{font-size:10px;font-weight:800;letter-spacing:.1em;color:#9a9994;text-transform:uppercase;margin-bottom:7px}
+.sec-title{font-size:24px;font-weight:800;color:#1a1a18;margin-bottom:22px;line-height:1.2}
+.section-dark .sec-title{color:#e8f0fe}
+.section-dark .sec-label{color:#7eb3ff}
+
+/* === GRIDS === */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+
+/* === RESPONSIVE === */
+@media(max-width:660px){
+  .g3,.g2,.stat-row,.vs,.sg,.kg{grid-template-columns:1fr!important}
+  .hero h1{font-size:26px}
+  .section,.section-dark{padding:32px 22px}
+  .hero-content{padding:32px 22px 40px}
+  .meta-chip{border-right:none;border-bottom:1px solid rgba(255,255,255,0.12)}
+  .risk-head,.rrow{grid-template-columns:1fr 1fr!important}
+  .risk-head div:nth-child(n+3),.rrow div:nth-child(n+3){display:none}
+  .img-row{grid-template-columns:1fr!important}
+}
+
+/* === CARDS === */
+.card{background:#fff;border:1px solid rgba(0,0,0,0.09);border-radius:14px;padding:18px 20px}
+.card-hi{border:2px solid #b5d4f4}
+.clabel{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#9a9994;margin-bottom:7px}
+.cnum{font-size:32px;font-weight:800;color:#1a1a18;line-height:1;margin-bottom:5px}
+.cdesc{font-size:13px;color:#5a5a56;line-height:1.5}
+.card h3{font-size:15px;font-weight:700;color:#1a1a18;margin-bottom:7px}
+.card p{font-size:13px;color:#5a5a56;line-height:1.55;margin-bottom:6px}
+.card p:last-child{margin-bottom:0}
+
+/* === BADGES === */
+.pb{display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px;margin-bottom:9px}
+.pb1{background:#fcebeb;color:#a32d2d}
+.pb2{background:#faeeda;color:#854f0b}
+.pb3{background:#f0efe9;color:#5a5a56}
+
+/* === BIG STAT === */
+.big-stat{background:#e6f1fb;border:1px solid #b5d4f4;border-radius:14px;padding:24px 28px;margin-bottom:20px}
+.big-stat .n{font-size:46px;font-weight:800;color:#185fa5;line-height:1}
+.big-stat .l{font-size:14px;color:#185fa5;margin-top:7px}
+
+/* === TIMELINE === */
+.tl{position:relative;padding-left:30px}
+.tl::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:1px;background:rgba(0,0,0,0.15)}
+.tli{position:relative;margin-bottom:24px}
+.tli:last-child{margin-bottom:0}
+.tld{position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,0.2)}
+.tld.on{background:#185fa5;border-color:#185fa5}
+.tlt{font-size:14px;font-weight:700;color:#1a1a18;margin-bottom:4px}
+.tlb{font-size:13px;color:#5a5a56;line-height:1.55}
+
+/* === SMART GRID === */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(0,0,0,0.08);border-radius:14px;overflow:hidden}
+.sc{background:#fff;padding:18px 20px}
+.sl{font-size:26px;font-weight:800;color:#185fa5;margin-bottom:3px}
+.sn{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#9a9994;margin-bottom:9px}
+.st{font-size:13px;color:#5a5a56;line-height:1.5}
+
+/* === HOW CARDS === */
+.hcard{background:#f7f6f3;border-radius:14px;padding:18px 20px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start}
+.hcard:last-child{margin-bottom:0}
+.hicon{width:46px;height:46px;border-radius:13px;background:#e6f1fb;color:#185fa5;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.hstep{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#185fa5;margin-bottom:3px}
+.htitle{font-size:15px;font-weight:700;color:#1a1a18;margin-bottom:5px}
+.htext{font-size:13px;color:#5a5a56;line-height:1.55}
+
+/* === PROOF CHIPS === */
+.prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pchip{background:#f7f6f3;border:1px solid rgba(0,0,0,0.1);border-radius:9px;padding:7px 12px;font-size:12px;color:#5a5a56;display:flex;align-items:center;gap:6px}
+.pchip strong{color:#1a1a18;font-weight:700}
+.pdot{width:6px;height:6px;border-radius:50%;background:#185fa5;flex-shrink:0}
+
+/* === PHOTOS — надёжный img с заглушкой === */
+.img-row{display:grid;gap:10px;margin-bottom:22px}
+.img-wrap{position:relative;overflow:hidden;border-radius:12px;background:#e8e6de}
+.img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s}
+.img-wrap img.loading{opacity:0}
+.img-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#9a9994;background:#f0efe9}
+.img-placeholder span{font-size:28px}
+
+/* === VS === */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(0,0,0,0.08);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.vb{background:#fcebeb;padding:22px}
+.va{background:#eaf3de;padding:22px}
+.vlbl{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:9px}
+.vb .vlbl{color:#a32d2d}.vb .vstat{color:#a32d2d}.vb .vdesc{color:#a32d2d}
+.va .vlbl{color:#3b6d11}.va .vstat{color:#3b6d11}.va .vdesc{color:#3b6d11}
+.vstat{font-size:30px;font-weight:800;margin-bottom:6px}
+.vdesc{font-size:12px;line-height:1.55}
+
+/* === STAT ROW (dark section) === */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,0.1);border-radius:14px;overflow:hidden;margin-bottom:24px}
+.stat-cell{background:rgba(255,255,255,0.07);padding:20px 16px;text-align:center}
+.stat-n{font-size:34px;font-weight:800;color:#7eb3ff;line-height:1}
+.stat-l{font-size:12px;color:rgba(255,255,255,0.5);margin-top:5px;line-height:1.4}
+
+/* === RISK TABLE === */
+.risk-head{display:grid;grid-template-columns:1fr auto auto 1.6fr;gap:12px;padding-bottom:8px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#9a9994}
+.rrow{display:grid;grid-template-columns:1fr auto auto 1.6fr;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.06);font-size:13px}
+.rrow:last-child{border-bottom:none}
+.rname{font-weight:700;color:#1a1a18}
+.rtag{font-size:11px;font-weight:800;padding:2px 9px;border-radius:100px;white-space:nowrap;text-align:center}
+.r-h{background:#fcebeb;color:#a32d2d}
+.r-m{background:#faeeda;color:#854f0b}
+.r-l{background:#eaf3de;color:#3b6d11}
+.rmit{color:#5a5a56;font-size:12px;line-height:1.4}
+
+/* === COST === */
+.crow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(0,0,0,0.06);font-size:14px}
+.crow:last-child{border-bottom:none}
+.clbl{color:#5a5a56;max-width:68%}
+.cval{font-weight:700;color:#1a1a18;white-space:nowrap}
+
+/* === KPI === */
+.kg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.kcard{background:#f7f6f3;border-radius:13px;padding:16px 18px}
+.ktgt{font-size:26px;font-weight:800;color:#1a1a18}
+.km{font-size:12px;color:#5a5a56;margin-top:4px}
+
+/* === PHASES === */
+.pbar{display:flex;height:36px;border-radius:11px;overflow:hidden;margin-bottom:6px}
+.ps{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.ph1{background:#e6f1fb;color:#185fa5;flex:6}
+.ph2{background:#faeeda;color:#854f0b;flex:12}
+.ph3{background:#eaf3de;color:#3b6d11;flex:6}
+
+/* === OUTLOOK === */
+.oi{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid rgba(0,0,0,0.07)}
+.oi:last-child{border-bottom:none}
+.oicon{width:38px;height:38px;border-radius:11px;background:#e6f1fb;color:#185fa5;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;font-weight:800}
+.otitle{font-size:14px;font-weight:700;color:#1a1a18;margin-bottom:3px}
+.otext{font-size:13px;color:#5a5a56;line-height:1.55}
+
+/* === FINAL BOX === */
+.final-box{background:#e6f1fb;border-radius:14px;padding:24px 28px;margin-top:24px}
+.final-box p{font-size:14px;color:#185fa5;line-height:1.75}
+.final-box strong{font-weight:700}
+
+/* === MISC === */
+.bg2{background:#f7f6f3;border-radius:12px;padding:16px 18px}
+</style>
+</head>
+<body>
+<div class="site">
+
+<!-- NAV -->
+<nav class="nav-strip" id="nav">
+  <div class="nav-item active" onclick="goTo('s1')">Цели</div>
+  <div class="nav-item" onclick="goTo('s2')">История</div>
+  <div class="nav-item" onclick="goTo('s3')">Ситуация</div>
+  <div class="nav-item" onclick="goTo('s4')">Аналитика</div>
+  <div class="nav-item" onclick="goTo('s5')">Доказательства</div>
+  <div class="nav-item" onclick="goTo('s6')">Продукт</div>
+  <div class="nav-item" onclick="goTo('s7')">Прогноз</div>
+  <div class="nav-item" onclick="goTo('s8')">KPI</div>
+  <div class="nav-item" onclick="goTo('s9')">Риски</div>
+  <div class="nav-item" onclick="goTo('s10')">Перспективы</div>
+</nav>
+
+<!-- HERO (фон — CSS градиент + Unsplash через JS) -->
+<div class="hero" id="s1">
+  <div class="hero-bg"></div>
+  <div class="hero-img" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwNjBkMWEiLz4KPCEtLSDQndC10LHQviDRgSDQs9GA0LDQtNC40LXQvdGC0L7QvCAtLT4KPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIxODAiIGZpbGw9IiMwYTE2MjgiLz4KPCEtLSDQl9Cy0ZHQt9C00YsgLS0+CjxjaXJjbGUgY3g9IjUwIiBjeT0iMzAiIHI9IjEiIGZpbGw9IndoaXRlIiBvcGFjaXR5PSIuNiIvPgo8Y2lyY2xlIGN4PSIxMjAiIGN5PSIxNSIgcj0iMS4yIiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iLjgiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iNDAiIHI9IjEiIGZpbGw9IndoaXRlIiBvcGFjaXR5PSIuNSIvPgo8Y2lyY2xlIGN4PSIzMDAiIGN5PSIyMCIgcj0iMS41IiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iLjciLz4KPGNpcmNsZSBjeD0iNDUwIiBjeT0iMzUiIHI9IjEiIGZpbGw9IndoaXRlIiBvcGFjaXR5PSIuNiIvPgo8Y2lyY2xlIGN4PSI2MDAiIGN5PSIxMCIgcj0iMS4yIiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iLjgiLz4KPGNpcmNsZSBjeD0iNzAwIiBjeT0iNDUiIHI9IjEiIGZpbGw9IndoaXRlIiBvcGFjaXR5PSIuNSIvPgo8IS0tINCX0LTQsNC90LjRjyDRgdC40LvRg9GN0YIg0YHQu9C10LLQsCAtLT4KPHJlY3QgeD0iMCIgeT0iNjAiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMzAiIGZpbGw9IiMwZjFhMmUiLz4KPHJlY3QgeD0iMTUiIHk9IjgwIiB3aWR0aD0iMzAiIGhlaWdodD0iMTEwIiBmaWxsPSIjMGQxODI4Ii8+CjxyZWN0IHg9IjIwIiB5PSI4NSIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDQ0Ii8+CjxyZWN0IHg9IjMyIiB5PSI4NSIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDg4Ii8+CjxyZWN0IHg9IjIwIiB5PSIxMDAiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDA2NiIvPgo8cmVjdCB4PSIzMiIgeT0iMTAwIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwMzMiLz4KPHJlY3QgeD0iMjAiIHk9IjExNSIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iIzRhOWFmZjQ0Ii8+CjxyZWN0IHg9IjMyIiB5PSIxMTUiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDA1NSIvPgo8cmVjdCB4PSI2NSIgeT0iODAiIHdpZHRoPSI1MCIgaGVpZ2h0PSIxMTAiIGZpbGw9IiMwZjFhMmUiLz4KPHJlY3QgeD0iNzAiIHk9IjQwIiB3aWR0aD0iNDAiIGhlaWdodD0iNDUiIGZpbGw9IiMxMjFlMzAiLz4KPHJlY3QgeD0iNzUiIHk9IjQ4IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwNzciLz4KPHJlY3QgeD0iOTAiIHk9IjQ4IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwNDQiLz4KPHJlY3QgeD0iNzUiIHk9IjYyIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjNGE5YWZmNTUiLz4KPHJlY3QgeD0iMTI1IiB5PSI3MCIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzBkMTgyOCIvPgo8cmVjdCB4PSIxMzAiIHk9Ijc1IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwODgiLz4KPHJlY3QgeD0iMTQ1IiB5PSI3NSIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDMzIi8+CjxyZWN0IHg9IjEzMCIgeT0iOTAiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDA2NiIvPgo8cmVjdCB4PSIxNDUiIHk9IjkwIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjNGE5YWZmNDQiLz4KPCEtLSDQl9C00LDQvdC40Y8g0YbQtdC90YLRgNCw0LvRjNC90YvQtSAtLT4KPHJlY3QgeD0iMTc1IiB5PSI1MCIgd2lkdGg9IjU1IiBoZWlnaHQ9IjE0MCIgZmlsbD0iIzBmMWEyZSIvPgo8cmVjdCB4PSIxODUiIHk9IjU1IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwNzciLz4KPHJlY3QgeD0iMjAwIiB5PSI1NSIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDk5Ii8+CjxyZWN0IHg9IjIxNSIgeT0iNTUiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDA0NCIvPgo8cmVjdCB4PSIxODUiIHk9IjcwIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjNGE5YWZmNjYiLz4KPHJlY3QgeD0iMjAwIiB5PSI3MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDU1Ii8+CjxyZWN0IHg9IjE4NSIgeT0iODUiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDAzMyIvPgo8cmVjdCB4PSIyMDAiIHk9Ijg1IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwNzciLz4KPHJlY3QgeD0iMjM1IiB5PSI0MCIgd2lkdGg9IjY1IiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzBkMTgyOCIvPgo8cmVjdCB4PSIyNDAiIHk9IjEwIiB3aWR0aD0iNTUiIGhlaWdodD0iMzUiIGZpbGw9IiMwZjFhMmUiLz4KPHJlY3QgeD0iMjU1IiB5PSIxNiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDk5Ii8+CjxyZWN0IHg9IjI3MCIgeT0iMTYiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDA2NiIvPgo8cmVjdCB4PSIyNDAiIHk9IjQ4IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwODgiLz4KPHJlY3QgeD0iMjU1IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iIzRhOWFmZjc3Ii8+CjxyZWN0IHg9IjI3MCIgeT0iNDgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDA0NCIvPgo8cmVjdCB4PSIyNDAiIHk9IjYzIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwNjYiLz4KPHJlY3QgeD0iMjU1IiB5PSI2MyIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDk5Ii8+CjwhLS0g0JfQtNCw0L3QuNGPINGB0L/RgNCw0LLQsCAtLT4KPHJlY3QgeD0iNTgwIiB5PSI1NSIgd2lkdGg9IjUwIiBoZWlnaHQ9IjEzNSIgZmlsbD0iIzBmMWEyZSIvPgo8cmVjdCB4PSI1ODUiIHk9IjI1IiB3aWR0aD0iNDAiIGhlaWdodD0iMzUiIGZpbGw9IiMwZDE4MjgiLz4KPHJlY3QgeD0iNTkwIiB5PSIzMCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDg4Ii8+CjxyZWN0IHg9IjYwNSIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiM0YTlhZmY1NSIvPgo8cmVjdCB4PSI1OTAiIHk9IjYyIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwNjYiLz4KPHJlY3QgeD0iNjA1IiB5PSI2MiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDk5Ii8+CjxyZWN0IHg9IjYzNSIgeT0iNzAiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiMwZDE4MjgiLz4KPHJlY3QgeD0iNjQwIiB5PSI3NSIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDc3Ii8+CjxyZWN0IHg9IjY1NSIgeT0iNzUiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDA0NCIvPgo8cmVjdCB4PSI2NzAiIHk9Ijc1IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjNGE5YWZmNjYiLz4KPHJlY3QgeD0iNjQwIiB5PSI5MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDU1Ii8+CjxyZWN0IHg9IjcwMCIgeT0iNjAiIHdpZHRoPSI1MCIgaGVpZ2h0PSIxMzAiIGZpbGw9IiMwZjFhMmUiLz4KPHJlY3QgeD0iNzU1IiB5PSI1MCIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjE0MCIgZmlsbD0iIzBkMTgyOCIvPgo8cmVjdCB4PSI3NjAiIHk9IjU1IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwODgiLz4KPHJlY3QgeD0iNzc1IiB5PSI1NSIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MDY2Ii8+CjwhLS0g0JTQvtGA0L7Qs9CwIC0tPgo8cmVjdCB4PSIwIiB5PSIxODUiIHdpZHRoPSI4MDAiIGhlaWdodD0iMTE1IiBmaWxsPSIjMGYxNTIwIi8+CjxyZWN0IHg9IjAiIHk9IjE4MyIgd2lkdGg9IjgwMCIgaGVpZ2h0PSI2IiBmaWxsPSIjMWEyMDM1Ii8+CjwhLS0g0KDQsNC30LzQtdGC0LrQsCAtLT4KPHJlY3QgeD0iMCIgeT0iMjM1IiB3aWR0aD0iNjAiIGhlaWdodD0iNCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iODAiIHk9IjIzNSIgd2lkdGg9IjYwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjE2MCIgeT0iMjM1IiB3aWR0aD0iNjAiIGhlaWdodD0iNCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iMjQwIiB5PSIyMzUiIHdpZHRoPSI2MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIzMjAiIHk9IjIzNSIgd2lkdGg9IjYwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjQwMCIgeT0iMjM1IiB3aWR0aD0iNjAiIGhlaWdodD0iNCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iNDgwIiB5PSIyMzUiIHdpZHRoPSI2MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSI1NjAiIHk9IjIzNSIgd2lkdGg9IjYwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjY0MCIgeT0iMjM1IiB3aWR0aD0iNjAiIGhlaWdodD0iNCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iNzIwIiB5PSIyMzUiIHdpZHRoPSI2MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8IS0tINCc0LDRiNC40L3RiyAtLT4KPHJlY3QgeD0iMzAiIHk9IjE5MyIgd2lkdGg9IjcwIiBoZWlnaHQ9IjMwIiByeD0iNSIgZmlsbD0iI2MwMzkyYiIvPgo8cmVjdCB4PSIzNSIgeT0iMTk4IiB3aWR0aD0iNjAiIGhlaWdodD0iMjIiIHJ4PSI0IiBmaWxsPSIjYTkzMjI2Ii8+CjxyZWN0IHg9IjM4IiB5PSIyMDAiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNCIgcng9IjIiIGZpbGw9IiMxYTNhNmEiIG9wYWNpdHk9Ii44Ii8+CjxyZWN0IHg9IjY2IiB5PSIyMDAiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNCIgcng9IjIiIGZpbGw9IiMxYTNhNmEiIG9wYWNpdHk9Ii44Ii8+CjxjaXJjbGUgY3g9IjQ0IiBjeT0iMjIzIiByPSI3IiBmaWxsPSIjMGEwYTE0IiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iMjIzIiByPSI3IiBmaWxsPSIjMGEwYTE0IiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjIwNiIgcng9IjUiIHJ5PSI0IiBmaWxsPSIjZmZmYWNkIiBvcGFjaXR5PSIuOCIvPgo8ZWxsaXBzZSBjeD0iMzIiIGN5PSIyMTgiIHJ4PSI1IiByeT0iNCIgZmlsbD0iI2ZmZmFjZCIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iMTIwIiB5PSIxOTMiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMCIgcng9IjUiIGZpbGw9IiMyNDcxYTMiLz4KPHJlY3QgeD0iMTI1IiB5PSIxOTgiIHdpZHRoPSI2MCIgaGVpZ2h0PSIyMiIgcng9IjQiIGZpbGw9IiMxYTVmOGEiLz4KPHJlY3QgeD0iMTI4IiB5PSIyMDAiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNCIgcng9IjIiIGZpbGw9IiMxYTNhNmEiIG9wYWNpdHk9Ii44Ii8+CjxyZWN0IHg9IjE1NiIgeT0iMjAwIiB3aWR0aD0iMjQiIGhlaWdodD0iMTQiIHJ4PSIyIiBmaWxsPSIjMWEzYTZhIiBvcGFjaXR5PSIuOCIvPgo8Y2lyY2xlIGN4PSIxMzQiIGN5PSIyMjMiIHI9IjciIGZpbGw9IiMwYTBhMTQiIHN0cm9rZT0iIzQ0NCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGNpcmNsZSBjeD0iMTc2IiBjeT0iMjIzIiByPSI3IiBmaWxsPSIjMGEwYTE0IiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxlbGxpcHNlIGN4PSIxMjIiIGN5PSIyMDYiIHJ4PSI1IiByeT0iNCIgZmlsbD0iI2ZmZmFjZCIgb3BhY2l0eT0iLjgiLz4KPGVsbGlwc2UgY3g9IjEyMiIgY3k9IjIxOCIgcng9IjUiIHJ5PSI0IiBmaWxsPSIjZmZmYWNkIiBvcGFjaXR5PSIuOCIvPgo8cmVjdCB4PSIyMTAiIHk9IjE5MyIgd2lkdGg9IjcwIiBoZWlnaHQ9IjMwIiByeD0iNSIgZmlsbD0iIzFhNmEzYSIvPgo8cmVjdCB4PSIyMTUiIHk9IjE5OCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iIzE1NTUzMCIvPgo8cmVjdCB4PSIyMTgiIHk9IjIwMCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjE0IiByeD0iMiIgZmlsbD0iIzFhM2E2YSIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iMjQ2IiB5PSIyMDAiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNCIgcng9IjIiIGZpbGw9IiMxYTNhNmEiIG9wYWNpdHk9Ii44Ii8+CjxjaXJjbGUgY3g9IjIyNCIgY3k9IjIyMyIgcj0iNyIgZmlsbD0iIzBhMGExNCIgc3Ryb2tlPSIjNDQ0IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSIyNjYiIGN5PSIyMjMiIHI9IjciIGZpbGw9IiMwYTBhMTQiIHN0cm9rZT0iIzQ0NCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPCEtLSDQn9GA0L7QsdC60LAg4oCUINC/0LvQvtGC0L3Ri9C1INC80LDRiNC40L3RiyAtLT4KPHJlY3QgeD0iNDUwIiB5PSIxOTMiIHdpZHRoPSI1NSIgaGVpZ2h0PSIyOCIgcng9IjUiIGZpbGw9IiM4ZTQ0YWQiIG9wYWNpdHk9Ii45Ii8+CjxyZWN0IHg9IjUxMiIgeT0iMTkzIiB3aWR0aD0iNTUiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjZDM1NDAwIiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSI1NzMiIHk9IjE5MyIgd2lkdGg9IjU1IiBoZWlnaHQ9IjI4IiByeD0iNSIgZmlsbD0iI2MwMzkyYiIgb3BhY2l0eT0iLjkiLz4KPHJlY3QgeD0iNjM0IiB5PSIxOTMiIHdpZHRoPSI1NSIgaGVpZ2h0PSIyOCIgcng9IjUiIGZpbGw9IiMyOTgwYjkiIG9wYWNpdHk9Ii45Ii8+CjxyZWN0IHg9IjY5NSIgeT0iMTkzIiB3aWR0aD0iNTUiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjMjdhZTYwIiBvcGFjaXR5PSIuOSIvPgo8IS0tINCe0LPQvdC4INC/0YDQvtCx0LrQuCAtLT4KPGVsbGlwc2UgY3g9IjQ1MiIgY3k9IjIwNyIgcng9IjQiIHJ5PSIzIiBmaWxsPSIjZmY0NDQ0IiBvcGFjaXR5PSIuOSIvPgo8ZWxsaXBzZSBjeD0iNTE0IiBjeT0iMjA3IiByeD0iNCIgcnk9IjMiIGZpbGw9IiNmZjQ0NDQiIG9wYWNpdHk9Ii45Ii8+CjxlbGxpcHNlIGN4PSI1NzUiIGN5PSIyMDciIHJ4PSI0IiByeT0iMyIgZmlsbD0iI2ZmNDQ0NCIgb3BhY2l0eT0iLjkiLz4KPGVsbGlwc2UgY3g9IjYzNiIgY3k9IjIwNyIgcng9IjQiIHJ5PSIzIiBmaWxsPSIjZmY0NDQ0IiBvcGFjaXR5PSIuOSIvPgo8ZWxsaXBzZSBjeD0iNjk3IiBjeT0iMjA3IiByeD0iNCIgcnk9IjMiIGZpbGw9IiNmZjQ0NDQiIG9wYWNpdHk9Ii45Ii8+CjwhLS0g0J7RgtCx0LvQtdGB0LrQuCDQvdCwINC00L7RgNC+0LPQtSAtLT4KPGVsbGlwc2UgY3g9IjEwMCIgY3k9IjE4NSIgcng9IjQwIiByeT0iNiIgZmlsbD0iI2ZmZmFjZCIgb3BhY2l0eT0iLjA1Ii8+CjxlbGxpcHNlIGN4PSI1MDAiIGN5PSIxODUiIHJ4PSI4MCIgcnk9IjYiIGZpbGw9IiNmZjQ0NDQiIG9wYWNpdHk9Ii4wNSIvPgo8IS0tINCd0LDQtNC/0LjRgdGMIC0tPgo8dGV4dCB4PSI0MDAiIHk9IjI4MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEzIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMykiIHRleHQtYW5jaG9yPSJtaWRkbGUiPtCR0YPRgtC+0LLQviDCtyDQnNC+0YHQutCy0LAgwrcg0KfQsNGBINC/0LjQujwvdGV4dD4KPC9zdmc+')"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="hero-dot"></span>Научное исследование · ЮЗАО Москвы</div>
+    <h1>Пробки Бутово:<br><span>умные светофоры</span><br>изменят жизнь района</h1>
+    <p class="hero-desc">Комплексное исследование транспортной проблемы ЮЗАО, выбор приоритетной задачи и обоснование внедрения адаптивной системы управления дорожным движением.</p>
+    <div class="hero-meta">
+      <div class="meta-chip"><strong>Бутово, ЮЗАО</strong>Район фокуса</div>
+      <div class="meta-chip"><strong>Загруженность дорог</strong>Проблема №1</div>
+      <div class="meta-chip"><strong>Умные светофоры</strong>Решение</div>
+    </div>
+  </div>
+</div>
+
+<!-- 1. ЦЕЛИ -->
+<div class="section">
+  <div class="sec-label">Раздел 1</div>
+  <div class="sec-title">Цели и задачи исследования</div>
+  <div class="g2" style="margin-bottom:18px">
+    <div class="card card-hi"><div class="clabel">Цель</div><h3>Выявить главную проблему ЮЗАО</h3><p>Найти наиболее острую и решаемую проблему района, которая влияет на качество жизни максимального числа жителей и поддаётся системному вмешательству.</p></div>
+    <div class="card"><div class="clabel">Задача</div><h3>Основательно изучить каждый район</h3><p>Собрать данные по всем болевым точкам: транспорт, экология, инфраструктура, ЖКХ. Провести сравнительный анализ и принять обоснованное решение о фокусе.</p></div>
+  </div>
+  <div class="hcard" style="background:#e6f1fb">
+    <div class="hicon" style="background:rgba(255,255,255,0.4)">📐</div>
+    <div><div class="hstep">Методология</div><div class="htitle" style="color:#185fa5">Научный подход SMART</div><div class="htext" style="color:#185fa5;opacity:.8">Для постановки исследовательской проблемы использована методология SMART: конкретная цель, измеримые показатели, достижимые результаты, актуальность для жителей, ограниченные сроки. Проблема отвечает всем пяти критериям.</div></div>
+  </div>
+</div>
+
+<!-- 2. ИСТОРИЯ -->
+<div class="section" id="s2">
+  <div class="sec-label">Раздел 2</div>
+  <div class="sec-title">История вопроса: как всё начиналось</div>
+
+  <div class="img-row" style="grid-template-columns:1fr;margin-bottom:22px">
+    <div class="img-wrap" style="height:260px">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNDAwIj4KPHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxYTIwMzUiLz4KPHJlY3QgeD0iMCIgeT0iMTU1IiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjkwIiBmaWxsPSIjMmQzMTQyIi8+CjxyZWN0IHg9IjM5MCIgeT0iMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMyZDMxNDIiLz4KPHJlY3QgeD0iMCIgeT0iMTk2IiB3aWR0aD0iNDAiIGhlaWdodD0iMyIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iNjAiIHk9IjE5NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjMiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii43Ii8+CjxyZWN0IHg9IjEyMCIgeT0iMTk2IiB3aWR0aD0iNDAiIGhlaWdodD0iMyIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iNTQwIiB5PSIxOTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzIiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSI2MDAiIHk9IjE5NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjMiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii43Ii8+CjxyZWN0IHg9IjY2MCIgeT0iMTk2IiB3aWR0aD0iNDAiIGhlaWdodD0iMyIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iNzIwIiB5PSIxOTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzIiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSI3ODAiIHk9IjE5NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjMiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii43Ii8+CjxyZWN0IHg9Ijg0MCIgeT0iMTk2IiB3aWR0aD0iNDAiIGhlaWdodD0iMyIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMzAiIHk9IjE2MiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjI4IiByeD0iNSIgZmlsbD0iI2U3NGMzYyIvPgo8cmVjdCB4PSI5NSIgeT0iMTYyIiB3aWR0aD0iNTIiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjMzQ5OGRiIi8+CjxyZWN0IHg9IjE2MCIgeT0iMTYyIiB3aWR0aD0iNTIiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjZjM5YzEyIi8+CjxyZWN0IHg9IjIyNSIgeT0iMTYyIiB3aWR0aD0iNTIiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjMmVjYzcxIi8+CjxyZWN0IHg9IjI5MCIgeT0iMTYyIiB3aWR0aD0iNTIiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjOWI1OWI2Ii8+CjxyZWN0IHg9IjU2MCIgeT0iMjA1IiB3aWR0aD0iNTIiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjZTc0YzNjIi8+CjxyZWN0IHg9IjYyNSIgeT0iMjA1IiB3aWR0aD0iNTIiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjMWFiYzljIi8+CjxyZWN0IHg9IjY5MCIgeT0iMjA1IiB3aWR0aD0iNTIiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjZTY3ZTIyIi8+CjxyZWN0IHg9Ijc1NSIgeT0iMjA1IiB3aWR0aD0iNTIiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjMzQ0OTVlIiBzdHJva2U9IiM1ZDZkN2UiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSI4MjAiIHk9IjIwNSIgd2lkdGg9IjUyIiBoZWlnaHQ9IjI4IiByeD0iNSIgZmlsbD0iI2MwMzkyYiIvPgo8cmVjdCB4PSIzOTgiIHk9IjUwIiB3aWR0aD0iMjgiIGhlaWdodD0iNTIiIHJ4PSI1IiBmaWxsPSIjMzQ5OGRiIi8+CjxyZWN0IHg9IjM5OCIgeT0iMTE1IiB3aWR0aD0iMjgiIGhlaWdodD0iNTIiIHJ4PSI1IiBmaWxsPSIjZTc0YzNjIi8+CjxyZWN0IHg9IjQ2NCIgeT0iMjgwIiB3aWR0aD0iMjgiIGhlaWdodD0iNTIiIHJ4PSI1IiBmaWxsPSIjZjM5YzEyIi8+CjxyZWN0IHg9IjM4MiIgeT0iMTI4IiB3aWR0aD0iMTYiIGhlaWdodD0iMzUiIHJ4PSIzIiBmaWxsPSIjMWExYTJlIi8+CjxjaXJjbGUgY3g9IjM5MCIgY3k9IjEzNCIgcj0iNCIgZmlsbD0iI2ZmNDQ0NCIvPgo8Y2lyY2xlIGN4PSIzOTAiIGN5PSIxNDUiIHI9IjQiIGZpbGw9IiM4ODgiIG9wYWNpdHk9Ii4zIi8+CjxjaXJjbGUgY3g9IjM5MCIgY3k9IjE1NiIgcj0iNCIgZmlsbD0iIzg4OCIgb3BhY2l0eT0iLjMiLz4KPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjE0MCIgZmlsbD0iIzI1Mjg0MCIvPgo8cmVjdCB4PSIxMDAiIHk9IjAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIxMzAiIGZpbGw9IiMyYTJmNGEiLz4KPHJlY3QgeD0iNTYwIiB5PSIwIiB3aWR0aD0iOTAiIGhlaWdodD0iMTQwIiBmaWxsPSIjMjUyODQwIi8+CjxyZWN0IHg9IjY2NSIgeT0iMCIgd2lkdGg9Ijc1IiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzJhMmY0YSIvPgo8cmVjdCB4PSI3NTAiIHk9IjAiIHdpZHRoPSIxNTAiIGhlaWdodD0iMTQwIiBmaWxsPSIjMjUyODQwIi8+CjxyZWN0IHg9IjUzMCIgeT0iMTYyIiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI0IiBmaWxsPSIjZTc0YzNjIiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSI0ODYiIHk9IjE2MiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNCIgZmlsbD0iIzM0OThkYiIgb3BhY2l0eT0iLjkiLz4KPHJlY3QgeD0iNDQwIiB5PSIxNjIiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjQiIGZpbGw9IiNmMzljMTIiIG9wYWNpdHk9Ii45Ii8+CjxyZWN0IHg9IjM1NiIgeT0iMTYyIiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI0IiBmaWxsPSIjOWI1OWI2IiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSIzMTIiIHk9IjE2MiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNCIgZmlsbD0iIzJlY2M3MSIgb3BhY2l0eT0iLjkiLz4KPHJlY3QgeD0iMCIgeT0iMjY1IiB3aWR0aD0iOTAiIGhlaWdodD0iMTM1IiBmaWxsPSIjMjUyODQwIi8+CjxyZWN0IHg9IjEwMCIgeT0iMjc1IiB3aWR0aD0iODAiIGhlaWdodD0iMTI1IiBmaWxsPSIjMmEyZjRhIi8+CjxyZWN0IHg9IjU0MCIgeT0iMjcwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEzMCIgZmlsbD0iIzI1Mjg0MCIvPgo8cmVjdCB4PSI2NjAiIHk9IjI2MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjE0MCIgZmlsbD0iIzJhMmY0YSIvPgo8cmVjdCB4PSI3NjAiIHk9IjI3NSIgd2lkdGg9IjE0MCIgaGVpZ2h0PSIxMjUiIGZpbGw9IiMyNTI4NDAiLz4KPHRleHQgeD0iNDQ3IiB5PSIxNTAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjQ1KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+0J/RgNC+0YTRgdC+0Y7Qt9C90LDRjyDRg9C7LjwvdGV4dD4KPHRleHQgeD0iMjAwIiB5PSIxOTMiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjQ1KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+0KHQtdCy0LDRgdGC0L7Qv9C+0LvRjNGB0LrQuNC5INC/0YAt0YI8L3RleHQ+Cjwvc3ZnPg==" alt="Пробки в городе" style="width:100%;height:100%;object-fit:cover;display:block">
+    </div>
+  </div>
+
+  <div class="tl">
+    <div class="tli"><div class="tld on"></div><div class="tlt">Три проблемы Бутово: начало исследования</div><div class="tlb">В ходе анализа жалоб жителей и открытых данных были выделены три системные проблемы: <strong>пробки на дорогах</strong>, выбросы от промышленных объектов и сильные паводки при ливнях. Каждая исследовалась отдельно.</div></div>
+    <div class="tli"><div class="tld on"></div><div class="tlt">Взрывной рост автопарка за 20 лет</div><div class="tlb">Москва пережила кратный рост личного транспорта при той же дорожной сети. ЮЗАО — один из самых населённых округов с выраженным маятниковым трафиком из спальных районов в центр.</div></div>
+    <div class="tli"><div class="tld"></div><div class="tlt">Устаревшая светофорная инфраструктура</div><div class="tlb">До 30% городских пробок возникают не из-за ДТП, а из-за несинхронизированных светофоров на соседних перекрёстках. Этот фактор — управляемый и сравнительно недорогой в исправлении.</div></div>
+    <div class="tli"><div class="tld"></div><div class="tlt">ЦОДД запускает умные светофоры: с 2017 года</div><div class="tlb">С 2017 года ЦОДД Москвы внедряет адаптивные светофоры. К 2025 году — более 630 объектов в режиме «зелёной волны» на 110 улицах города.</div></div>
+  </div>
+</div>
+
+<!-- 3. СИТУАЦИЯ -->
+<div class="section" id="s3">
+  <div class="sec-label">Раздел 3</div>
+  <div class="sec-title">Текущая ситуация: как там плохо</div>
+  <div class="big-stat"><div class="n">&gt; 1,5 ч</div><div class="l">Время до центра из Бутово в час пик · против 30–40 мин в норме</div></div>
+  <div class="g3" style="margin-bottom:16px">
+    <div class="card"><div class="pb pb1">Приоритет №1</div><h3>Пробки на дорогах</h3><p>Хронические заторы на Профсоюзной, Севастопольском, Нахимовском. Заторы до 14–17 км. Выезд на МКАД блокируется систематически.</p></div>
+    <div class="card"><div class="pb pb2">Приоритет №2</div><h3>Выбросы от заводов</h3><p>Промышленные объекты на границе ЮЗАО. Проблема сезонная, требует регуляторных решений.</p></div>
+    <div class="card"><div class="pb pb3">Приоритет №3</div><h3>Потопы при ливнях</h3><p>Дворы и переходы затапливает при осадках. Проблема локальная, решается отдельно.</p></div>
+  </div>
+  <div class="bg2"><div class="sec-label" style="margin-bottom:8px">Почему пробки на первом месте</div><div style="font-size:13px;color:#5a5a56;line-height:1.6">Транспортная проблема затрагивает <strong style="color:#1a1a18">100% жителей</strong> ежедневно, имеет прямой экономический и психологический ущерб, поддаётся системному измеримому решению через ИТС ЦОДД. Это делает её приоритетом №1 для локального проекта.</div></div>
+</div>
+
+<!-- 4. АНАЛИТИКА -->
+<div class="section-dark" id="s4">
+  <div class="sec-label">Раздел 4 · Аналитика</div>
+  <div class="sec-title">Данные по ЮЗАО: цифры и очаги</div>
+  <div class="stat-row">
+    <div class="stat-cell"><div class="stat-n">3-е</div><div class="stat-l">Место ЮЗАО по пробкам среди округов Москвы</div></div>
+    <div class="stat-cell"><div class="stat-n">−63%</div><div class="stat-l">Дней с пробками 9+ баллов в 2025 vs 2024</div></div>
+    <div class="stat-cell"><div class="stat-n">30%</div><div class="stat-l">Пробок из-за несинхронизированных светофоров</div></div>
+  </div>
+  <div style="color:rgba(255,255,255,0.4);font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin-bottom:16px">Триггерные очаги ЮЗАО</div>
+  <div style="position:relative;padding-left:30px">
+    <div style="position:absolute;left:7px;top:8px;bottom:8px;width:1px;background:rgba(255,255,255,0.15)"></div>
+    <div style="position:relative;margin-bottom:20px"><div style="position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:#4ade80;border:2px solid rgba(255,255,255,0.2)"></div><div style="font-size:14px;font-weight:700;color:#e8f0fe;margin-bottom:3px">Профсоюзная улица · ~14 км</div><div style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.55">Одна из самых протяжённых магистралей округа. Заторы до 14–17 км. Районы Коньково, Тёплый Стан, выезд на МКАД.</div></div>
+    <div style="position:relative;margin-bottom:20px"><div style="position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:#fbbf24;border:2px solid rgba(255,255,255,0.2)"></div><div style="font-size:14px;font-weight:700;color:#e8f0fe;margin-bottom:3px">Севастопольский проспект · ~8 км <span style="font-size:11px;background:rgba(74,222,128,0.2);color:#4ade80;padding:2px 8px;border-radius:100px;margin-left:6px;font-weight:700">Пилот</span></div><div style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.55">Перегруженная вылетная магистраль. Запланированы 8 новых полос. Выбран как пилотный коридор.</div></div>
+    <div style="position:relative"><div style="position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:#fb923c;border:2px solid rgba(255,255,255,0.2)"></div><div style="font-size:14px;font-weight:700;color:#e8f0fe;margin-bottom:3px">Нахимовский проспект · ~6 км</div><div style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.55">Хронические пробки в часы пик. Пересечения с Севастопольским пр-том и Профсоюзной ул.</div></div>
+  </div>
+  <div class="sg" style="margin-top:24px;background:rgba(255,255,255,0.08)">
+    <div class="sc" style="background:rgba(255,255,255,0.05)"><div class="sl">S</div><div class="sn" style="color:rgba(255,255,255,0.35)">Specific</div><div class="st" style="color:rgba(255,255,255,0.55)">Снизить время проезда по Профсоюзной, Севастопольскому, Нахимовскому за счёт адаптивных светофоров.</div></div>
+    <div class="sc" style="background:rgba(255,255,255,0.05)"><div class="sl">M</div><div class="sn" style="color:rgba(255,255,255,0.35)">Measurable</div><div class="st" style="color:rgba(255,255,255,0.55)">−10–15% времени проезда за 18 мес. Скорость в час пик +2–4 км/ч.</div></div>
+    <div class="sc" style="background:rgba(255,255,255,0.05)"><div class="sl">A</div><div class="sn" style="color:rgba(255,255,255,0.35)">Achievable</div><div class="st" style="color:rgba(255,255,255,0.55)">630+ умных светофоров уже работают в Москве. Видеоаналитика ускорила трамваи на 20%.</div></div>
+    <div class="sc" style="background:rgba(255,255,255,0.05)"><div class="sl">R</div><div class="sn" style="color:rgba(255,255,255,0.35)">Relevant</div><div class="st" style="color:rgba(255,255,255,0.55)">Соответствует Стратегии транспорта Москвы до 2030 г. и запросам жителей ЮЗАО.</div></div>
+    <div class="sc" style="background:rgba(255,255,255,0.05);grid-column:1/-1"><div class="sl">T</div><div class="sn" style="color:rgba(255,255,255,0.35)">Time-bound</div><div class="st" style="color:rgba(255,255,255,0.55)">Пилот — 6 мес. · Развёртывание — 18 мес. · Достижение KPI — 24 мес.</div></div>
+  </div>
+</div>
+
+<!-- 5. ДОКАЗАТЕЛЬСТВА -->
+<div class="section" id="s5">
+  <div class="sec-label">Раздел 5 · Доказательства из открытых источников</div>
+  <div class="sec-title">Что уже работает: факты и данные</div>
+
+  <div class="img-row" style="grid-template-columns:1fr 1fr;margin-bottom:22px">
+    <div class="img-wrap" style="height:180px">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJyZyIgY3g9IjQwJSIgY3k9IjM1JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmODA4MCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2NjMDAwMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzBmMTkyMyIvPgo8cmVjdCB4PSIwIiB5PSIyMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMWExYTJlIi8+CjxyZWN0IHg9IjAiIHk9IjE5MCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIxNSIgZmlsbD0iIzJkMmQ0MiIvPgo8cmVjdCB4PSIxNjAiIHk9IjIwMCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjIxMCIgeT0iMjAwIiB3aWR0aD0iMzAiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iMTYwIiB5PSIyMjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIyMTAiIHk9IjIyMCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjE5MiIgeT0iODAiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMzAiIGZpbGw9IiMzYTNhNGEiLz4KPHJlY3QgeD0iMTg1IiB5PSIyMDUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI4IiByeD0iMiIgZmlsbD0iIzNhM2E0YSIvPgo8cmVjdCB4PSIxNjIiIHk9IjMwIiB3aWR0aD0iNzYiIGhlaWdodD0iMTEwIiByeD0iMTIiIGZpbGw9IiMxZTFlMmUiIHN0cm9rZT0iIzNhM2E0YSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjU4IiByPSIzNSIgZmlsbD0iI2ZmMDAwMCIgb3BhY2l0eT0iLjA3Ii8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjU4IiByPSIyMiIgZmlsbD0iI2ZmMjAyMCIgb3BhY2l0eT0iLjE1Ii8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjU4IiByPSIxNiIgZmlsbD0idXJsKCNyZykiLz4KPGNpcmNsZSBjeD0iMTk1IiBjeT0iNTMiIHI9IjUiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4zKSIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSI5MCIgcj0iMTYiIGZpbGw9IiMzYTMwMjAiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTIyIiByPSIxNiIgZmlsbD0iIzFhMzAyMCIvPgo8cmVjdCB4PSIyMTUiIHk9Ijg1IiB3aWR0aD0iMzIiIGhlaWdodD0iMjIiIHJ4PSI0IiBmaWxsPSIjMmEyYTNhIiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSIyMjQiIGN5PSI5NiIgcj0iNyIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjIyNCIgY3k9Ijk2IiByPSI0IiBmaWxsPSIjMWEzYTZhIi8+PGNpcmNsZSBjeD0iMjI0IiBjeT0iOTYiIHI9IjIiIGZpbGw9IiMwYTJhNGEiLz4KPHJlY3QgeD0iMjM4IiB5PSI0OCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIgZmlsbD0iIzFhM2E2YSIgc3Ryb2tlPSIjMmE1YTlhIiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iMjUyIiB5PSI1OSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjkiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjNGE5YWZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7QkNCjPC90ZXh0Pgo8cmVjdCB4PSIyMCIgeT0iMjAwIiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjYzAzOTJiIi8+CjxyZWN0IHg9IjI1IiB5PSIyMDUiIHdpZHRoPSI3MCIgaGVpZ2h0PSIyOCIgcng9IjQiIGZpbGw9IiNhOTMyMjYiLz4KPHJlY3QgeD0iMzAiIHk9IjIwNyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE4IiByeD0iMiIgZmlsbD0iIzFhM2E2YSIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iNjIiIHk9IjIwNyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE4IiByeD0iMiIgZmlsbD0iIzFhM2E2YSIgb3BhY2l0eT0iLjgiLz4KPGNpcmNsZSBjeD0iMzgiIGN5PSIyNDAiIHI9IjgiIGZpbGw9IiMxYTFhMmUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjgyIiBjeT0iMjQwIiByPSI4IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiM1NTUiIHN0cm9rZS13aWR0aD0iMiIvPgo8ZWxsaXBzZSBjeD0iMjUiIGN5PSIyMTIiIHJ4PSI1IiByeT0iNCIgZmlsbD0iI2ZmZmFjZCIgb3BhY2l0eT0iLjkiLz4KPGVsbGlwc2UgY3g9IjI1IiBjeT0iMjI4IiByeD0iNSIgcnk9IjQiIGZpbGw9IiNmZmZhY2QiIG9wYWNpdHk9Ii45Ii8+CjxyZWN0IHg9IjMwMCIgeT0iMjAwIiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjMjk4MGI5Ii8+CjxyZWN0IHg9IjMwNSIgeT0iMjA1IiB3aWR0aD0iNzAiIGhlaWdodD0iMjgiIHJ4PSI0IiBmaWxsPSIjMjQ3MWEzIi8+CjxyZWN0IHg9IjMxMCIgeT0iMjA3IiB3aWR0aD0iMjgiIGhlaWdodD0iMTgiIHJ4PSIyIiBmaWxsPSIjMWEzYTZhIiBvcGFjaXR5PSIuOCIvPgo8cmVjdCB4PSIzNDIiIHk9IjIwNyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE4IiByeD0iMiIgZmlsbD0iIzFhM2E2YSIgb3BhY2l0eT0iLjgiLz4KPGNpcmNsZSBjeD0iMzE4IiBjeT0iMjQwIiByPSI4IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiM1NTUiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSIzNjIiIGN5PSIyNDAiIHI9IjgiIGZpbGw9IiMxYTFhMmUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxlbGxpcHNlIGN4PSIzNzUiIGN5PSIyMTQiIHJ4PSI1IiByeT0iNCIgZmlsbD0iI2ZmZmFjZCIgb3BhY2l0eT0iLjkiLz4KPGVsbGlwc2UgY3g9IjM3NSIgY3k9IjIyOCIgcng9IjUiIHJ5PSI0IiBmaWxsPSIjZmZmYWNkIiBvcGFjaXR5PSIuOSIvPgo8dGV4dCB4PSIyMDAiIHk9IjI4NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMzUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7QkNC00LDQv9GC0LjQstC90L7QtSDRg9C/0YDQsNCy0LvQtdC90LjQtSDCtyDQnNC+0YHQutCy0LA8L3RleHQ+Cjwvc3ZnPg==" alt="Умный светофор" style="width:100%;height:100%;object-fit:cover;display:block">
+    </div>
+    <div class="img-wrap" style="height:180px">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMjYwIj4KPHJlY3Qgd2lkdGg9IjUwMCIgaGVpZ2h0PSIyNjAiIGZpbGw9IiMwYTE2MjgiLz4KPHJlY3QgeD0iMCIgeT0iMTEwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMWEyMDM1Ii8+CjxyZWN0IHg9IjAiIHk9IjEzOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjYwIiB5PSIxMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIxMjAiIHk9IjEzOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjE4MCIgeT0iMTM4IiB3aWR0aD0iNDAiIGhlaWdodD0iNCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iMjQwIiB5PSIxMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIzMDAiIHk9IjEzOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjM2MCIgeT0iMTM4IiB3aWR0aD0iNDAiIGhlaWdodD0iNCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iNDIwIiB5PSIxMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSI2OCIgeT0iNjUiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgcng9IjMiIGZpbGw9IiMyYTJhM2EiLz4KPHJlY3QgeD0iNjAiIHk9IjMwIiB3aWR0aD0iMzAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSI3NSIgY3k9IjQxIiByPSI2IiBmaWxsPSIjMmExYTFhIi8+PGNpcmNsZSBjeD0iNzUiIGN5PSI1NCIgcj0iNiIgZmlsbD0iIzFhMmExYSIvPgo8Y2lyY2xlIGN4PSI3NSIgY3k9IjY3IiByPSI2IiBmaWxsPSIjMDBjYzQ0Ii8+CjxjaXJjbGUgY3g9Ijc1IiBjeT0iNjciIHI9IjEyIiBmaWxsPSIjMDBjYzQ0IiBvcGFjaXR5PSIuMTUiLz4KPHJlY3QgeD0iMTU4IiB5PSI2NSIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiByeD0iMyIgZmlsbD0iIzJhMmEzYSIvPgo8cmVjdCB4PSIxNTAiIHk9IjMwIiB3aWR0aD0iMzAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSIxNjUiIGN5PSI0MSIgcj0iNiIgZmlsbD0iIzJhMWExYSIvPjxjaXJjbGUgY3g9IjE2NSIgY3k9IjU0IiByPSI2IiBmaWxsPSIjMWEyYTFhIi8+CjxjaXJjbGUgY3g9IjE2NSIgY3k9IjY3IiByPSI2IiBmaWxsPSIjMDBjYzQ0Ii8+CjxjaXJjbGUgY3g9IjE2NSIgY3k9IjY3IiByPSIxMiIgZmlsbD0iIzAwY2M0NCIgb3BhY2l0eT0iLjE1Ii8+CjxyZWN0IHg9IjI0OCIgeT0iNjUiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgcng9IjMiIGZpbGw9IiMyYTJhM2EiLz4KPHJlY3QgeD0iMjQwIiB5PSIzMCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0iIzFhMWEyZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjEiLz4KPGNpcmNsZSBjeD0iMjU1IiBjeT0iNDEiIHI9IjYiIGZpbGw9IiMyYTFhMWEiLz48Y2lyY2xlIGN4PSIyNTUiIGN5PSI1NCIgcj0iNiIgZmlsbD0iIzFhMmExYSIvPgo8Y2lyY2xlIGN4PSIyNTUiIGN5PSI2NyIgcj0iNiIgZmlsbD0iIzAwY2M0NCIvPgo8Y2lyY2xlIGN4PSIyNTUiIGN5PSI2NyIgcj0iMTIiIGZpbGw9IiMwMGNjNDQiIG9wYWNpdHk9Ii4xNSIvPgo8cmVjdCB4PSIzMzgiIHk9IjY1IiB3aWR0aD0iMTQiIGhlaWdodD0iNTAiIHJ4PSIzIiBmaWxsPSIjMmEyYTNhIi8+CjxyZWN0IHg9IjMzMCIgeT0iMzAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiMxYTFhMmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxjaXJjbGUgY3g9IjM0NSIgY3k9IjQxIiByPSI2IiBmaWxsPSIjMmExYTFhIi8+PGNpcmNsZSBjeD0iMzQ1IiBjeT0iNTQiIHI9IjYiIGZpbGw9IiMxYTJhMWEiLz4KPGNpcmNsZSBjeD0iMzQ1IiBjeT0iNjciIHI9IjYiIGZpbGw9IiMwMGNjNDQiLz4KPGNpcmNsZSBjeD0iMzQ1IiBjeT0iNjciIHI9IjEyIiBmaWxsPSIjMDBjYzQ0IiBvcGFjaXR5PSIuMTUiLz4KPHJlY3QgeD0iNDI4IiB5PSI2NSIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiByeD0iMyIgZmlsbD0iIzJhMmEzYSIvPgo8cmVjdCB4PSI0MjAiIHk9IjMwIiB3aWR0aD0iMzAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSI0MzUiIGN5PSI0MSIgcj0iNiIgZmlsbD0iIzJhMWExYSIvPjxjaXJjbGUgY3g9IjQzNSIgY3k9IjU0IiByPSI2IiBmaWxsPSIjMWEyYTFhIi8+CjxjaXJjbGUgY3g9IjQzNSIgY3k9IjY3IiByPSI2IiBmaWxsPSIjMDBjYzQ0Ii8+CjxjaXJjbGUgY3g9IjQzNSIgY3k9IjY3IiByPSIxMiIgZmlsbD0iIzAwY2M0NCIgb3BhY2l0eT0iLjE1Ii8+CjxyZWN0IHg9IjIwIiB5PSIxMTgiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiNlNzRjM2MiLz4KPHJlY3QgeD0iODAiIHk9IjExOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzM0OThkYiIvPgo8cmVjdCB4PSIxNDAiIHk9IjExOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2YzOWMxMiIvPgo8cmVjdCB4PSIyMDAiIHk9IjExOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzliNTliNiIvPgo8cmVjdCB4PSIyNjAiIHk9IjExOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzJlY2M3MSIvPgo8bGluZSB4MT0iMjUiIHkxPSIxNTUiIHgyPSI0NjUiIHkyPSIxNTUiIHN0cm9rZT0iIzAwY2M0NCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI4LDQiIG9wYWNpdHk9Ii40NSIvPgo8cG9seWdvbiBwb2ludHM9IjQ2NSwxNTEgNDc3LDE1NSA0NjUsMTU5IiBmaWxsPSIjMDBjYzQ0IiBvcGFjaXR5PSIuNyIvPgo8bGluZSB4MT0iOTAiIHkxPSI1MiIgeDI9IjE1MCIgeTI9IjUyIiBzdHJva2U9IiMwMGNjNDQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNCwzIiBvcGFjaXR5PSIuNCIvPgo8bGluZSB4MT0iMTgwIiB5MT0iNTIiIHgyPSIyNDAiIHkyPSI1MiIgc3Ryb2tlPSIjMDBjYzQ0IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjQsMyIgb3BhY2l0eT0iLjQiLz4KPGxpbmUgeDE9IjI3MCIgeTE9IjUyIiB4Mj0iMzMwIiB5Mj0iNTIiIHN0cm9rZT0iIzAwY2M0NCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI0LDMiIG9wYWNpdHk9Ii40Ii8+CjxsaW5lIHgxPSIzNjAiIHkxPSI1MiIgeDI9IjQyMCIgeTI9IjUyIiBzdHJva2U9IiMwMGNjNDQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNCwzIiBvcGFjaXR5PSIuNCIvPgo8dGV4dCB4PSIyNTAiIHk9IjIwMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzAwY2M0NCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+0JfQldCb0IHQndCQ0K8g0JLQntCb0J3QkDwvdGV4dD4KPHRleHQgeD0iMjUwIiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjQpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj41INC/0LXRgNC10LrRgNGR0YHRgtC60L7QsiDRgdC40L3RhdGA0L7QvdC40LfQuNGA0L7QstCw0L3RiyDCtyDQsdC10Lcg0L7RgdGC0LDQvdC+0LLQvtC6PC90ZXh0Pgo8L3N2Zz4=" alt="Зелёная волна" style="width:100%;height:100%;object-fit:cover;display:block">
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px"><div class="clabel">ЦОДД · Коммерсантъ 2026</div><h3>В Москве значительно снизилась загруженность дорог</h3><p>Количество дней с загруженностью 9+ баллов сократилось на 56% за 2025 год. С конца 2025 г. данные со светофоров интегрированы в Яндекс.Навигатор и 2ГИС.</p><div class="prow"><div class="pchip"><span class="pdot"></span><strong>56%</strong> меньше пробочных дней</div><div class="pchip"><span class="pdot"></span>ДТП −9%, погибших −15%</div><div class="pchip"><span class="pdot"></span>2,79 млн авто ежесуточно</div></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="clabel">Умный перекрёсток · СпецДорПроект + ЦОДД</div><h3>Ул. Флотская: пропускная способность +35%</h3><p>После установки «Умного перекрёстка» на 11 объектах время пути сократилось на 20–27%. Автобусы ускорились на 25–42%, трамвай — на 12%. ДТП в Зеленограде стало меньше в 8 раз.</p><div class="prow"><div class="pchip"><span class="pdot"></span><strong>+35%</strong> пропускная способность</div><div class="pchip"><span class="pdot"></span><strong>−20–27%</strong> время в пути</div><div class="pchip"><span class="pdot"></span><strong>×8</strong> меньше ДТП</div></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="clabel">Пилот на Онежской · mos.ru</div><h3>Японская система Artemis: −40% заторов</h3><p>ЦОДД на 5 перекрёстках Онежской улицы. Умные светофоры анализировали подъезжающие машины и переключали сигналы в автономном режиме. Результат — заторы сократились на 40%.</p><div class="prow"><div class="pchip"><span class="pdot"></span><strong>−40%</strong> заторов на участке</div><div class="pchip"><span class="pdot"></span>5 перекрёстков — одна система</div></div></div>
+  <div class="card"><div class="clabel">Отраслевые данные · сетевое адаптивное управление</div><h3>Скорость движения вырастает до +125% в пиковые часы</h3><p>Алгоритм прогнозирует трафик и настраивает светофоры для минимизации заторов. Все светофоры на участке синхронизируются для единого потока.</p><div class="prow"><div class="pchip"><span class="pdot"></span><strong>+125%</strong> скорость в пиковые часы</div><div class="pchip"><span class="pdot"></span><strong>+48%</strong> интенсивность потока</div></div></div>
+</div>
+
+<!-- 6. ПРОДУКТ -->
+<div class="section" id="s6">
+  <div class="sec-label">Раздел 6 · Продукт</div>
+  <div class="sec-title">Умные светофоры: как это работает</div>
+
+  <div class="img-row" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:22px">
+    <div class="img-wrap" style="height:140px">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjYwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIyNjAiIGZpbGw9IiMwZDExMTciLz4KPHJlY3QgeD0iMjAiIHk9IjIwIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjE2MCIgcng9IjgiIGZpbGw9IiMwYTE2MjgiIHN0cm9rZT0iIzFlM2E1YSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxyZWN0IHg9IjIwIiB5PSIxMDAiIHdpZHRoPSIyMjAiIGhlaWdodD0iODAiIGZpbGw9IiMxYTFmMmUiLz4KPHJlY3QgeD0iMjAiIHk9IjEyOCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzIiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNCIvPgo8cmVjdCB4PSI0MCIgeT0iMTA4IiB3aWR0aD0iNTAiIGhlaWdodD0iMjIiIHJ4PSI0IiBmaWxsPSIjZTc0YzNjIiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSIxMDAiIHk9IjEwOCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iIzM0OThkYiIgb3BhY2l0eT0iLjkiLz4KPHJlY3QgeD0iMTU1IiB5PSIxMDgiIHdpZHRoPSI1MCIgaGVpZ2h0PSIyMiIgcng9IjQiIGZpbGw9IiNmMzljMTIiIG9wYWNpdHk9Ii45Ii8+CjxyZWN0IHg9IjQwIiB5PSIxMzgiIHdpZHRoPSI1MCIgaGVpZ2h0PSIyMiIgcng9IjQiIGZpbGw9IiMyZWNjNzEiIG9wYWNpdHk9Ii45Ii8+CjxyZWN0IHg9IjE1NSIgeT0iMTM4IiB3aWR0aD0iNTAiIGhlaWdodD0iMjIiIHJ4PSI0IiBmaWxsPSIjOWI1OWI2IiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSIzOCIgeT0iMTA2IiB3aWR0aD0iNTQiIGhlaWdodD0iMjYiIHJ4PSIyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMGZmODgiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxyZWN0IHg9Ijk4IiB5PSIxMDYiIHdpZHRoPSI1NCIgaGVpZ2h0PSIyNiIgcng9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwZmY4OCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHJlY3QgeD0iMTUzIiB5PSIxMDYiIHdpZHRoPSI1NCIgaGVpZ2h0PSIyNiIgcng9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwZmY4OCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHJlY3QgeD0iMzgiIHk9IjEzNiIgd2lkdGg9IjU0IiBoZWlnaHQ9IjI2IiByeD0iMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBhYWZmIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cmVjdCB4PSIxNTMiIHk9IjEzNiIgd2lkdGg9IjU0IiBoZWlnaHQ9IjI2IiByeD0iMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBhYWZmIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8dGV4dCB4PSI2NSIgeT0iMTA0IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iIzAwZmY4OCI+0LDQstGC0L48L3RleHQ+Cjx0ZXh0IHg9IjEyNSIgeT0iMTA0IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iIzAwZmY4OCI+0LDQstGC0L48L3RleHQ+Cjx0ZXh0IHg9IjE4MCIgeT0iMTA0IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iIzAwZmY4OCI+0LDQstGC0L48L3RleHQ+Cjx0ZXh0IHg9IjI1IiB5PSIzOCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNGE5YWZmIiBmb250LXdlaWdodD0iYm9sZCI+JiM5NjU0OyBSRUM8L3RleHQ+CjxjaXJjbGUgY3g9IjIwNSIgY3k9IjMyIiByPSI1IiBmaWxsPSIjZmYzMDMwIiBvcGFjaXR5PSIuOCIvPgo8Y2lyY2xlIGN4PSIzMDAiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzFhM2E2YSIgc3Ryb2tlPSIjMmE2YWJmIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSIzNDAiIGN5PSIzMCIgcj0iOCIgZmlsbD0iIzFhM2E2YSIgc3Ryb2tlPSIjMmE2YWJmIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSIzODAiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzFhM2E2YSIgc3Ryb2tlPSIjMmE2YWJmIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSIzMDAiIGN5PSI5MCIgcj0iOCIgZmlsbD0iIzFhM2E2YSIgc3Ryb2tlPSIjMmE2YWJmIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSIzNDAiIGN5PSIxMTAiIHI9IjgiIGZpbGw9IiMxYTNhNmEiIHN0cm9rZT0iIzJhNmFiZiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGNpcmNsZSBjeD0iMzgwIiBjeT0iOTAiIHI9IjgiIGZpbGw9IiMxYTNhNmEiIHN0cm9rZT0iIzJhNmFiZiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGNpcmNsZSBjeD0iMzAwIiBjeT0iMTMwIiByPSI4IiBmaWxsPSIjMWEzYTZhIiBzdHJva2U9IiMyYTZhYmYiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxjaXJjbGUgY3g9IjM0MCIgY3k9IjE1MCIgcj0iOSIgZmlsbD0iIzFhNGE2YSIgc3Ryb2tlPSIjMDBhYWZmIiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iMzgwIiBjeT0iMTMwIiByPSI4IiBmaWxsPSIjMWEzYTZhIiBzdHJva2U9IiMyYTZhYmYiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxsaW5lIHgxPSIzMDgiIHkxPSI1MCIgeDI9IjMzMiIgeTI9IjMwIiBzdHJva2U9IiMyYTZhYmYiIHN0cm9rZS13aWR0aD0iMC44IiBvcGFjaXR5PSIuNiIvPgo8bGluZSB4MT0iMzA4IiB5MT0iNTAiIHgyPSIzMzIiIHkyPSIxMTAiIHN0cm9rZT0iIzJhNmFiZiIgc3Ryb2tlLXdpZHRoPSIwLjgiIG9wYWNpdHk9Ii41Ii8+CjxsaW5lIHgxPSIzMDgiIHkxPSI5MCIgeDI9IjMzMiIgeTI9IjMwIiBzdHJva2U9IiMyYTZhYmYiIHN0cm9rZS13aWR0aD0iMC44IiBvcGFjaXR5PSIuNCIvPgo8bGluZSB4MT0iMzA4IiB5MT0iOTAiIHgyPSIzMzIiIHkyPSIxMTAiIHN0cm9rZT0iIzJhNmFiZiIgc3Ryb2tlLXdpZHRoPSIwLjgiIG9wYWNpdHk9Ii42Ii8+CjxsaW5lIHgxPSIzMDgiIHkxPSIxMzAiIHgyPSIzMzIiIHkyPSIxMTAiIHN0cm9rZT0iIzJhNmFiZiIgc3Ryb2tlLXdpZHRoPSIwLjgiIG9wYWNpdHk9Ii41Ii8+CjxsaW5lIHgxPSIzMDgiIHkxPSIxMzAiIHgyPSIzMzIiIHkyPSIxNTAiIHN0cm9rZT0iIzAwYWFmZiIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii44Ii8+CjxsaW5lIHgxPSIzNDgiIHkxPSIzMCIgeDI9IjM3MiIgeTI9IjUwIiBzdHJva2U9IiMyYTZhYmYiIHN0cm9rZS13aWR0aD0iMC44IiBvcGFjaXR5PSIuNiIvPgo8bGluZSB4MT0iMzQ4IiB5MT0iMTEwIiB4Mj0iMzcyIiB5Mj0iOTAiIHN0cm9rZT0iIzJhNmFiZiIgc3Ryb2tlLXdpZHRoPSIwLjgiIG9wYWNpdHk9Ii42Ii8+CjxsaW5lIHgxPSIzNDgiIHkxPSIxMTAiIHgyPSIzNzIiIHkyPSIxMzAiIHN0cm9rZT0iIzJhNmFiZiIgc3Ryb2tlLXdpZHRoPSIwLjgiIG9wYWNpdHk9Ii41Ii8+CjxsaW5lIHgxPSIzNDgiIHkxPSIxNTAiIHgyPSIzNzIiIHkyPSIxMzAiIHN0cm9rZT0iIzAwYWFmZiIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii44Ii8+CjxsaW5lIHgxPSIyNDUiIHkxPSIxMDAiIHgyPSIyODMiIHkyPSI5MCIgc3Ryb2tlPSIjMDBmZjg4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNSwzIi8+Cjxwb2x5Z29uIHBvaW50cz0iMjgzLDg3IDI5MSw5MCAyODMsOTMiIGZpbGw9IiMwMGZmODgiLz4KPHJlY3QgeD0iMjgwIiB5PSIxOTgiIHdpZHRoPSIxMTAiIGhlaWdodD0iMzYiIHJ4PSI2IiBmaWxsPSIjMGEyYTFhIiBzdHJva2U9IiMwMGNjNDQiIHN0cm9rZS13aWR0aD0iMS41Ii8+Cjx0ZXh0IHg9IjMzNSIgeT0iMjIwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMDBjYzQ0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7Ql9C10LvRkdC90YvQuSArOCDRgdC10Lo8L3RleHQ+CjxsaW5lIHgxPSIzNTUiIHkxPSIxMzgiIHgyPSIzNDUiIHkyPSIxOTgiIHN0cm9rZT0iIzAwY2M0NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQsMyIgb3BhY2l0eT0iLjciLz4KPHRleHQgeD0iMTMwIiB5PSIyMDUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjM1KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+0JLQuNC00LXQvtCw0L3QsNC70LjRgtC40LrQsDwvdGV4dD4KPHRleHQgeD0iMzQwIiB5PSIyNDUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjM1KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+0J3QtdC50YDQvtGB0LXRgtGMINCm0J7QlNCUPC90ZXh0Pgo8L3N2Zz4=" alt="Видеоаналитика" style="width:100%;height:100%;object-fit:cover;display:block">
+    </div>
+    <div class="img-wrap" style="height:140px">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJyZyIgY3g9IjQwJSIgY3k9IjM1JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmODA4MCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2NjMDAwMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzBmMTkyMyIvPgo8cmVjdCB4PSIwIiB5PSIyMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMWExYTJlIi8+CjxyZWN0IHg9IjAiIHk9IjE5MCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIxNSIgZmlsbD0iIzJkMmQ0MiIvPgo8cmVjdCB4PSIxNjAiIHk9IjIwMCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjIxMCIgeT0iMjAwIiB3aWR0aD0iMzAiIGhlaWdodD0iOCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iMTYwIiB5PSIyMjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIyMTAiIHk9IjIyMCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjE5MiIgeT0iODAiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMzAiIGZpbGw9IiMzYTNhNGEiLz4KPHJlY3QgeD0iMTg1IiB5PSIyMDUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI4IiByeD0iMiIgZmlsbD0iIzNhM2E0YSIvPgo8cmVjdCB4PSIxNjIiIHk9IjMwIiB3aWR0aD0iNzYiIGhlaWdodD0iMTEwIiByeD0iMTIiIGZpbGw9IiMxZTFlMmUiIHN0cm9rZT0iIzNhM2E0YSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjU4IiByPSIzNSIgZmlsbD0iI2ZmMDAwMCIgb3BhY2l0eT0iLjA3Ii8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjU4IiByPSIyMiIgZmlsbD0iI2ZmMjAyMCIgb3BhY2l0eT0iLjE1Ii8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjU4IiByPSIxNiIgZmlsbD0idXJsKCNyZykiLz4KPGNpcmNsZSBjeD0iMTk1IiBjeT0iNTMiIHI9IjUiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4zKSIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSI5MCIgcj0iMTYiIGZpbGw9IiMzYTMwMjAiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTIyIiByPSIxNiIgZmlsbD0iIzFhMzAyMCIvPgo8cmVjdCB4PSIyMTUiIHk9Ijg1IiB3aWR0aD0iMzIiIGhlaWdodD0iMjIiIHJ4PSI0IiBmaWxsPSIjMmEyYTNhIiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSIyMjQiIGN5PSI5NiIgcj0iNyIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjIyNCIgY3k9Ijk2IiByPSI0IiBmaWxsPSIjMWEzYTZhIi8+PGNpcmNsZSBjeD0iMjI0IiBjeT0iOTYiIHI9IjIiIGZpbGw9IiMwYTJhNGEiLz4KPHJlY3QgeD0iMjM4IiB5PSI0OCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIgZmlsbD0iIzFhM2E2YSIgc3Ryb2tlPSIjMmE1YTlhIiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iMjUyIiB5PSI1OSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjkiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjNGE5YWZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7QkNCjPC90ZXh0Pgo8cmVjdCB4PSIyMCIgeT0iMjAwIiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjYzAzOTJiIi8+CjxyZWN0IHg9IjI1IiB5PSIyMDUiIHdpZHRoPSI3MCIgaGVpZ2h0PSIyOCIgcng9IjQiIGZpbGw9IiNhOTMyMjYiLz4KPHJlY3QgeD0iMzAiIHk9IjIwNyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE4IiByeD0iMiIgZmlsbD0iIzFhM2E2YSIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iNjIiIHk9IjIwNyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE4IiByeD0iMiIgZmlsbD0iIzFhM2E2YSIgb3BhY2l0eT0iLjgiLz4KPGNpcmNsZSBjeD0iMzgiIGN5PSIyNDAiIHI9IjgiIGZpbGw9IiMxYTFhMmUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjgyIiBjeT0iMjQwIiByPSI4IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiM1NTUiIHN0cm9rZS13aWR0aD0iMiIvPgo8ZWxsaXBzZSBjeD0iMjUiIGN5PSIyMTIiIHJ4PSI1IiByeT0iNCIgZmlsbD0iI2ZmZmFjZCIgb3BhY2l0eT0iLjkiLz4KPGVsbGlwc2UgY3g9IjI1IiBjeT0iMjI4IiByeD0iNSIgcnk9IjQiIGZpbGw9IiNmZmZhY2QiIG9wYWNpdHk9Ii45Ii8+CjxyZWN0IHg9IjMwMCIgeT0iMjAwIiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjMjk4MGI5Ii8+CjxyZWN0IHg9IjMwNSIgeT0iMjA1IiB3aWR0aD0iNzAiIGhlaWdodD0iMjgiIHJ4PSI0IiBmaWxsPSIjMjQ3MWEzIi8+CjxyZWN0IHg9IjMxMCIgeT0iMjA3IiB3aWR0aD0iMjgiIGhlaWdodD0iMTgiIHJ4PSIyIiBmaWxsPSIjMWEzYTZhIiBvcGFjaXR5PSIuOCIvPgo8cmVjdCB4PSIzNDIiIHk9IjIwNyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE4IiByeD0iMiIgZmlsbD0iIzFhM2E2YSIgb3BhY2l0eT0iLjgiLz4KPGNpcmNsZSBjeD0iMzE4IiBjeT0iMjQwIiByPSI4IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiM1NTUiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSIzNjIiIGN5PSIyNDAiIHI9IjgiIGZpbGw9IiMxYTFhMmUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxlbGxpcHNlIGN4PSIzNzUiIGN5PSIyMTQiIHJ4PSI1IiByeT0iNCIgZmlsbD0iI2ZmZmFjZCIgb3BhY2l0eT0iLjkiLz4KPGVsbGlwc2UgY3g9IjM3NSIgY3k9IjIyOCIgcng9IjUiIHJ5PSI0IiBmaWxsPSIjZmZmYWNkIiBvcGFjaXR5PSIuOSIvPgo8dGV4dCB4PSIyMDAiIHk9IjI4NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMzUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7QkNC00LDQv9GC0LjQstC90L7QtSDRg9C/0YDQsNCy0LvQtdC90LjQtSDCtyDQnNC+0YHQutCy0LA8L3RleHQ+Cjwvc3ZnPg==" alt="Умный светофор" style="width:100%;height:100%;object-fit:cover;display:block">
+    </div>
+    <div class="img-wrap" style="height:140px">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMjYwIj4KPHJlY3Qgd2lkdGg9IjUwMCIgaGVpZ2h0PSIyNjAiIGZpbGw9IiMwYTE2MjgiLz4KPHJlY3QgeD0iMCIgeT0iMTEwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMWEyMDM1Ii8+CjxyZWN0IHg9IjAiIHk9IjEzOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjYwIiB5PSIxMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIxMjAiIHk9IjEzOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjE4MCIgeT0iMTM4IiB3aWR0aD0iNDAiIGhlaWdodD0iNCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iMjQwIiB5PSIxMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIzMDAiIHk9IjEzOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQiIGZpbGw9IiNmMGMwNDAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjM2MCIgeT0iMTM4IiB3aWR0aD0iNDAiIGhlaWdodD0iNCIgZmlsbD0iI2YwYzA0MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iNDIwIiB5PSIxMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0IiBmaWxsPSIjZjBjMDQwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSI2OCIgeT0iNjUiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgcng9IjMiIGZpbGw9IiMyYTJhM2EiLz4KPHJlY3QgeD0iNjAiIHk9IjMwIiB3aWR0aD0iMzAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSI3NSIgY3k9IjQxIiByPSI2IiBmaWxsPSIjMmExYTFhIi8+PGNpcmNsZSBjeD0iNzUiIGN5PSI1NCIgcj0iNiIgZmlsbD0iIzFhMmExYSIvPgo8Y2lyY2xlIGN4PSI3NSIgY3k9IjY3IiByPSI2IiBmaWxsPSIjMDBjYzQ0Ii8+CjxjaXJjbGUgY3g9Ijc1IiBjeT0iNjciIHI9IjEyIiBmaWxsPSIjMDBjYzQ0IiBvcGFjaXR5PSIuMTUiLz4KPHJlY3QgeD0iMTU4IiB5PSI2NSIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiByeD0iMyIgZmlsbD0iIzJhMmEzYSIvPgo8cmVjdCB4PSIxNTAiIHk9IjMwIiB3aWR0aD0iMzAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSIxNjUiIGN5PSI0MSIgcj0iNiIgZmlsbD0iIzJhMWExYSIvPjxjaXJjbGUgY3g9IjE2NSIgY3k9IjU0IiByPSI2IiBmaWxsPSIjMWEyYTFhIi8+CjxjaXJjbGUgY3g9IjE2NSIgY3k9IjY3IiByPSI2IiBmaWxsPSIjMDBjYzQ0Ii8+CjxjaXJjbGUgY3g9IjE2NSIgY3k9IjY3IiByPSIxMiIgZmlsbD0iIzAwY2M0NCIgb3BhY2l0eT0iLjE1Ii8+CjxyZWN0IHg9IjI0OCIgeT0iNjUiIHdpZHRoPSIxNCIgaGVpZ2h0PSI1MCIgcng9IjMiIGZpbGw9IiMyYTJhM2EiLz4KPHJlY3QgeD0iMjQwIiB5PSIzMCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0iIzFhMWEyZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjEiLz4KPGNpcmNsZSBjeD0iMjU1IiBjeT0iNDEiIHI9IjYiIGZpbGw9IiMyYTFhMWEiLz48Y2lyY2xlIGN4PSIyNTUiIGN5PSI1NCIgcj0iNiIgZmlsbD0iIzFhMmExYSIvPgo8Y2lyY2xlIGN4PSIyNTUiIGN5PSI2NyIgcj0iNiIgZmlsbD0iIzAwY2M0NCIvPgo8Y2lyY2xlIGN4PSIyNTUiIGN5PSI2NyIgcj0iMTIiIGZpbGw9IiMwMGNjNDQiIG9wYWNpdHk9Ii4xNSIvPgo8cmVjdCB4PSIzMzgiIHk9IjY1IiB3aWR0aD0iMTQiIGhlaWdodD0iNTAiIHJ4PSIzIiBmaWxsPSIjMmEyYTNhIi8+CjxyZWN0IHg9IjMzMCIgeT0iMzAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiMxYTFhMmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxjaXJjbGUgY3g9IjM0NSIgY3k9IjQxIiByPSI2IiBmaWxsPSIjMmExYTFhIi8+PGNpcmNsZSBjeD0iMzQ1IiBjeT0iNTQiIHI9IjYiIGZpbGw9IiMxYTJhMWEiLz4KPGNpcmNsZSBjeD0iMzQ1IiBjeT0iNjciIHI9IjYiIGZpbGw9IiMwMGNjNDQiLz4KPGNpcmNsZSBjeD0iMzQ1IiBjeT0iNjciIHI9IjEyIiBmaWxsPSIjMDBjYzQ0IiBvcGFjaXR5PSIuMTUiLz4KPHJlY3QgeD0iNDI4IiB5PSI2NSIgd2lkdGg9IjE0IiBoZWlnaHQ9IjUwIiByeD0iMyIgZmlsbD0iIzJhMmEzYSIvPgo8cmVjdCB4PSI0MjAiIHk9IjMwIiB3aWR0aD0iMzAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjMWExYTJlIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSI0MzUiIGN5PSI0MSIgcj0iNiIgZmlsbD0iIzJhMWExYSIvPjxjaXJjbGUgY3g9IjQzNSIgY3k9IjU0IiByPSI2IiBmaWxsPSIjMWEyYTFhIi8+CjxjaXJjbGUgY3g9IjQzNSIgY3k9IjY3IiByPSI2IiBmaWxsPSIjMDBjYzQ0Ii8+CjxjaXJjbGUgY3g9IjQzNSIgY3k9IjY3IiByPSIxMiIgZmlsbD0iIzAwY2M0NCIgb3BhY2l0eT0iLjE1Ii8+CjxyZWN0IHg9IjIwIiB5PSIxMTgiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiNlNzRjM2MiLz4KPHJlY3QgeD0iODAiIHk9IjExOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzM0OThkYiIvPgo8cmVjdCB4PSIxNDAiIHk9IjExOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2YzOWMxMiIvPgo8cmVjdCB4PSIyMDAiIHk9IjExOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzliNTliNiIvPgo8cmVjdCB4PSIyNjAiIHk9IjExOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzJlY2M3MSIvPgo8bGluZSB4MT0iMjUiIHkxPSIxNTUiIHgyPSI0NjUiIHkyPSIxNTUiIHN0cm9rZT0iIzAwY2M0NCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI4LDQiIG9wYWNpdHk9Ii40NSIvPgo8cG9seWdvbiBwb2ludHM9IjQ2NSwxNTEgNDc3LDE1NSA0NjUsMTU5IiBmaWxsPSIjMDBjYzQ0IiBvcGFjaXR5PSIuNyIvPgo8bGluZSB4MT0iOTAiIHkxPSI1MiIgeDI9IjE1MCIgeTI9IjUyIiBzdHJva2U9IiMwMGNjNDQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNCwzIiBvcGFjaXR5PSIuNCIvPgo8bGluZSB4MT0iMTgwIiB5MT0iNTIiIHgyPSIyNDAiIHkyPSI1MiIgc3Ryb2tlPSIjMDBjYzQ0IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjQsMyIgb3BhY2l0eT0iLjQiLz4KPGxpbmUgeDE9IjI3MCIgeTE9IjUyIiB4Mj0iMzMwIiB5Mj0iNTIiIHN0cm9rZT0iIzAwY2M0NCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI0LDMiIG9wYWNpdHk9Ii40Ii8+CjxsaW5lIHgxPSIzNjAiIHkxPSI1MiIgeDI9IjQyMCIgeTI9IjUyIiBzdHJva2U9IiMwMGNjNDQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNCwzIiBvcGFjaXR5PSIuNCIvPgo8dGV4dCB4PSIyNTAiIHk9IjIwMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzAwY2M0NCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+0JfQldCb0IHQndCQ0K8g0JLQntCb0J3QkDwvdGV4dD4KPHRleHQgeD0iMjUwIiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjQpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj41INC/0LXRgNC10LrRgNGR0YHRgtC60L7QsiDRgdC40L3RhdGA0L7QvdC40LfQuNGA0L7QstCw0L3RiyDCtyDQsdC10Lcg0L7RgdGC0LDQvdC+0LLQvtC6PC90ZXh0Pgo8L3N2Zz4=" alt="Зелёная волна" style="width:100%;height:100%;object-fit:cover;display:block">
+    </div>
+  </div>
+
+  <div class="hcard"><div class="hicon">📹</div><div><div class="hstep">Компонент 1</div><div class="htitle">Видеоаналитика на нейросетях</div><div class="htext">Умные камеры распознают 13 типов дорожных инцидентов. Камера фиксирует приближение транспорта и передаёт сигнал контроллеру, который динамически корректирует фазы светофора.</div></div></div>
+  <div class="hcard"><div class="hicon">🌊</div><div><div class="hstep">Компонент 2</div><div class="htitle">Адаптивные алгоритмы и зелёная волна</div><div class="htext">Система распределяет приоритет по плотности потока. Соседние перекрёстки работают синхронно — поток проходит без остановок. Алгоритм «АУ» уже работает на улицах Москвы.</div></div></div>
+  <div class="hcard"><div class="hicon">🗺️</div><div><div class="hstep">Компонент 3</div><div class="htitle">Интеграция с Яндекс.Навигатором и 2ГИС</div><div class="htext">С конца 2025 года сигналы светофоров отображаются в навигаторах. Водители знают, когда загорится зелёный — меньше резких торможений, движение плавнее.</div></div></div>
+  <div class="hcard"><div class="hicon">🚋</div><div><div class="hstep">Компонент 4</div><div class="htitle">Приоритет общественного транспорта</div><div class="htext">Трамвай и автобус получают продлённый зелёный при приближении. Фазы для других направлений сокращаются без полной блокировки. Трамвай уже ускорился на 20%.</div></div></div>
+  <div class="g2" style="margin-top:6px">
+    <div class="card"><div class="clabel">Аппаратная часть</div><p>— Дорожный контроллер с поддержкой АСУДД</p><p>— Видеокамера с нейросетевой аналитикой</p><p>— Детекторы транспорта (петли или радары)</p></div>
+    <div class="card"><div class="clabel">Программная часть</div><p>— Защищённый канал передачи данных в ЦОДД</p><p>— ПО адаптивного управления «Дирижёр»</p><p>— Интеграция с навигационными сервисами</p></div>
+  </div>
+</div>
+
+<!-- 7. ПРОГНОЗ -->
+<div class="section" id="s7">
+  <div class="sec-label">Раздел 7 · Прогноз</div>
+  <div class="sec-title">Как изменится ситуация после внедрения</div>
+  <div class="vs">
+    <div class="vb"><div class="vlbl">Сейчас</div><div class="vstat">&gt; 1,5 ч</div><div class="vdesc">До центра в час пик. Средняя скорость 22–25 км/ч. Пробки до 14–17 км. Хаотичное переключение светофоров.</div></div>
+    <div class="va"><div class="vlbl">Через 24 месяца</div><div class="vstat">~1,1 ч</div><div class="vdesc">Прогноз: −10–15% времени проезда. Скорость +2–4 км/ч. Синхронизированные перекрёстки. Меньше стрессовых остановок.</div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="clabel">Экономия времени</div><div class="cnum">15–20 мин</div><div class="cdesc">В день на одну поездку для жителя Бутово в среднем.</div></div>
+    <div class="card"><div class="clabel">Пропускная способность</div><div class="cnum">+35%</div><div class="cdesc">Аналогичный рост на ул. Флотской после внедрения.</div></div>
+    <div class="card"><div class="clabel">Сокращение ДТП</div><div class="cnum">до ×8</div><div class="cdesc">В зонах умных светофоров в Зеленограде.</div></div>
+  </div>
+  <div class="hcard" style="margin-top:16px"><div class="hicon">⚙️</div><div><div class="hstep">Три сценария работы</div><div class="htitle">Как именно работает система</div><div class="htext"><strong style="color:#1a1a18">1. Зелёная волна</strong> — соседние перекрёстки синхронно, поток без остановок.<br><strong style="color:#1a1a18">2. Приоритет ОТ</strong> — трамвай получает продлённый зелёный, фазы других направлений сокращаются.<br><strong style="color:#1a1a18">3. Динамическая адаптация</strong> — гибкая подстройка под утренний и вечерний час пик.</div></div></div>
+</div>
+
+<!-- 8. KPI -->
+<div class="section" id="s8">
+  <div class="sec-label">Раздел 8 · KPI и дорожная карта</div>
+  <div class="sec-title">Как внедрим на практике</div>
+  <div class="sec-label" style="margin-bottom:8px">Временная шкала реализации</div>
+  <div class="pbar"><div class="ps ph1">Этап 1 · 6 мес.</div><div class="ps ph2">Этап 2 · 12 мес.</div><div class="ps ph3">Этап 3 · 6 мес.</div></div>
+  <div style="display:flex;gap:4px;font-size:11px;color:#9a9994;margin-bottom:22px">
+    <div style="flex:6;text-align:center">Пилот</div><div style="flex:12;text-align:center">Масштабирование</div><div style="flex:6;text-align:center">Оптимизация</div>
+  </div>
+  <div class="tl" style="margin-bottom:22px">
+    <div class="tli"><div class="tld on"></div><div class="tlt">Этап 1 (мес. 1–6): Севастопольский проспект — пилот</div><div class="tlb">Оснащение 10–12 перекрёстков. «Зелёная волна» + адаптивное управление в часы пик. Мониторинг: время проезда, средняя скорость, количество остановок.</div></div>
+    <div class="tli"><div class="tld on"></div><div class="tlt">Этап 2 (мес. 7–18): Масштабирование на ЮЗАО</div><div class="tlb">Расширение на Профсоюзную и Нахимовский. Интеграция с ЦОДД: 22 пешеходных перехода, 30 островков безопасности, «вафельная» разметка.</div></div>
+    <div class="tli"><div class="tld"></div><div class="tlt">Этап 3 (мес. 19–24): Оптимизация и анализ</div><div class="tlb">Сбор данных, корректировка алгоритмов, опросы жителей. Тиражирование на Ленинский проспект, ул. Обручева, Балаклавский проспект.</div></div>
+  </div>
+  <div class="sec-label" style="margin-bottom:12px">Ключевые показатели эффективности</div>
+  <div class="kg">
+    <div class="kcard"><div class="ktgt">−10–15%</div><div class="km">Время проезда по ключевым коридорам за 18 мес.</div></div>
+    <div class="kcard"><div class="ktgt">+2–4 км/ч</div><div class="km">Средняя скорость в час пик (с 22–25 км/ч)</div></div>
+    <div class="kcard"><div class="ktgt">10–12</div><div class="km">Перекрёстков оснащено в пилотной зоне</div></div>
+    <div class="kcard"><div class="ktgt">24 мес.</div><div class="km">Срок достижения целевых показателей</div></div>
+  </div>
+</div>
+
+<!-- 9. РИСКИ -->
+<div class="section" id="s9">
+  <div class="sec-label">Раздел 9 · Риски и финансы</div>
+  <div class="sec-title">Расчёты и риски реализации</div>
+  <div class="card" style="margin-bottom:20px">
+    <div class="clabel" style="margin-bottom:12px">Ориентировочные затраты</div>
+    <div class="crow"><div class="clbl">Оснащение 1 перекрёстка (контроллер + камера + детекторы)</div><div class="cval">~1–2 млн ₽</div></div>
+    <div class="crow"><div class="clbl">Пилотная зона: 10–12 перекрёстков на Севастопольском</div><div class="cval">~12–24 млн ₽</div></div>
+    <div class="crow"><div class="clbl">Масштабирование: 30–40 объектов (Профсоюзная + Нахимовский)</div><div class="cval">~30–80 млн ₽</div></div>
+    <div class="crow"><div class="clbl">Интеграция с платформой ЦОДД, защищённые каналы данных</div><div class="cval">~5–10 млн ₽</div></div>
+    <div class="crow" style="border-top:1px solid rgba(0,0,0,0.1);margin-top:8px;padding-top:12px">
+      <div class="clbl" style="font-weight:700;color:#1a1a18">Итого по программе (оценочно)</div>
+      <div class="cval" style="font-size:20px;color:#185fa5">~50–115 млн ₽</div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:20px"><div class="clabel" style="margin-bottom:8px">Социальный эффект для жителей</div><p>Экономия 15–20 мин ежедневно. При 200 рабочих днях — <strong>50–66 часов в год</strong> на человека. При средней зарплате ~100 тыс. ₽/мес. — <strong>30–40 тыс. ₽/год</strong> на жителя. Для 100 000 пользователей дорог Бутово — <strong style="color:#185fa5">3–4 млрд ₽ ежегодного социального эффекта.</strong></p></div>
+  <div class="risk-head"><div>Риск</div><div>Вер.</div><div>Влияние</div><div>Меры смягчения</div></div>
+  <div class="rrow"><div class="rname">Технические сбои камер/контроллеров</div><div><span class="rtag r-m">средняя</span></div><div><span class="rtag r-h">высокое</span></div><div class="rmit">Дублирование компонентов, резервные планы фаз, мониторинг 24/7 в ситуационном центре ЦОДД</div></div>
+  <div class="rrow"><div class="rname">Недостаточный эффект из-за перегрузки сети</div><div><span class="rtag r-m">средняя</span></div><div><span class="rtag r-h">высокое</span></div><div class="rmit">«Вафельная» разметка, дополнительные полосы разворота, стимулирование перехода на ОТ</div></div>
+  <div class="rrow"><div class="rname">Сопротивление жителей</div><div><span class="rtag r-l">низкая</span></div><div><span class="rtag r-m">среднее</span></div><div class="rmit">Открытые встречи с префектурой, оперативная корректировка схем по обращениям граждан</div></div>
+  <div class="rrow"><div class="rname">Кибератака на систему светофоров</div><div><span class="rtag r-l">низкая</span></div><div><span class="rtag r-h">критическое</span></div><div class="rmit">Защищённые протоколы, изолированный контур, регулярный аудит безопасности</div></div>
+  <div class="rrow"><div class="rname">Рост числа автомобилей нейтрализует эффект</div><div><span class="rtag r-h">высокая</span></div><div><span class="rtag r-m">среднее</span></div><div class="rmit">Интеграция с МЦД, выделенные полосы, обновление парка общественного транспорта</div></div>
+</div>
+
+<!-- 10. ПЕРСПЕКТИВЫ -->
+<div class="section" id="s10">
+  <div class="sec-label">Раздел 10 · Перспективы роста</div>
+  <div class="sec-title">Что изменится для района</div>
+  <div class="oi"><div class="oicon">↑</div><div><div class="otitle">Рост привлекательности района для жизни</div><div class="otext">Предсказуемое время в пути снижает стресс жителей. Бутово из «далёкого спального района» превращается в комфортное место. Растёт стоимость недвижимости и интерес новых жителей.</div></div></div>
+  <div class="oi"><div class="oicon">🏪</div><div><div class="otitle">Развитие малого бизнеса вдоль магистралей</div><div class="otext">Снижение пробок увеличивает пешеходный и автомобильный поток. Сервисы и кафе вдоль Профсоюзной и Севастопольского выигрывают от роста проходимости.</div></div></div>
+  <div class="oi"><div class="oicon">🌿</div><div><div class="otitle">Экологический эффект: меньше выхлопов</div><div class="otext">Плавное движение без частых остановок снижает выбросы CO₂. «Умный перекрёсток» уже интегрирует экодатчики загрязнения воздуха — частично решает вторую проблему района.</div></div></div>
+  <div class="oi"><div class="oicon">→</div><div><div class="otitle">Тиражирование на весь ЮЗАО и другие округа</div><div class="otext">Успешный пилот на Севастопольском станет моделью для Ленинского проспекта, ул. Обручева, Балаклавского проспекта. Готовый blueprint для других округов Москвы.</div></div></div>
+  <div class="oi" style="border:none"><div class="oicon">🚋</div><div><div class="otitle">Стимул для перехода на общественный транспорт</div><div class="otext">Приоритет трамвая и автобуса делает ОТ быстрее. Жители оставляют машину дома — меньше машин, меньше пробок, положительная обратная связь.</div></div></div>
+  <div class="final-box">
+    <div class="sec-label" style="color:#185fa5;margin-bottom:9px">Итоговый вывод</div>
+    <p>Программа умных светофоров — это <strong>управляемое, измеримое и сравнительно недорогое решение</strong> самой острой проблемы ЮЗАО. Доказанная эффективность (−10–15% времени поездки, +35% пропускной способности) и соответствие Стратегии развития транспорта Москвы до 2030 г. делают это решение приоритетным. Ожидаемый социальный эффект — <strong>3–4 млрд ₽ экономии времени в год</strong> при инвестициях ~50–115 млн ₽.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+// Навигация
+function goTo(id){
+  var el=document.getElementById(id);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.nav-item').forEach(function(n){
+    n.classList.toggle('active',n.getAttribute('onclick').includes(id));
+  });
+}
+
+// Подсветка активного пункта при скролле
+var secs=['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'];
+var navs=document.querySelectorAll('.nav-item');
+if(window.IntersectionObserver){
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var i=secs.indexOf(e.target.id);
+        if(i>=0)navs.forEach(function(n,j){n.classList.toggle('active',i===j);});
+      }
+    });
+  },{threshold:0.25});
+  secs.forEach(function(id){var el=document.getElementById(id);if(el)obs.observe(el);});
+}
+
+// Images embedded as data URIs — no external requests needed
+</script>
+</body>
+</html>
